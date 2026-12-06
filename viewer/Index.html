@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>個人帳本</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+--bg:#f3f3ef;--panel:#fffefa;--ink:#243635;--mute:#687b77;--line:#dce4de;--hero:#294943;--inc:#24765e;--exp:#b65d52;--warn:#8a6638;--warnbg:#f8eed9;--accent:#327c74}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141f20;--panel:#1d2c2c;--ink:#e7eee9;--mute:#a1b3ad;--line:#344743;--hero:#284b45;--inc:#77cfaa;--exp:#f0a097;--warn:#e7bd78;--warnbg:#3a3224;--accent:#8ccfc2}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141f20;--panel:#1d2c2c;--ink:#e7eee9;--mute:#a1b3ad;--line:#344743;--hero:#284b45;--inc:#77cfaa;--exp:#f0a097;--warn:#e7bd78;--warnbg:#3a3224;--accent:#8ccfc2}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px 48px}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.hero{background:var(--hero);color:#f4f7f2;padding:20px 0 24px;border-radius:0 0 24px 24px}
+.hero .wrap{padding-bottom:0}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar h1{font-size:17px;margin:0;font-weight:700;letter-spacing:.02em}
+.demo{font-size:11px;font-weight:400;opacity:.7;margin-left:8px}
+.seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:999px;padding:3px}
+.seg button{min-height:36px;min-width:64px;padding:0 16px;border-radius:999px;text-align:center;font-weight:600;font-size:14px;color:#f4f7f2}
+.seg button[aria-pressed="true"]{background:#eef5ed;color:#294943}
+.lbl{font-size:13px;opacity:.75;margin-top:22px}
+.total{font-size:clamp(34px,9vw,48px);font-weight:700;line-height:1.15;letter-spacing:-.01em;margin-top:2px}
+.total.neg{color:#ffc0ae}
+.sub{font-size:12.5px;opacity:.75;margin-top:4px}
+h2{font-size:16px;margin:28px 0 10px;font-weight:700}
+.notes{display:grid;gap:8px;margin-top:16px}
+.note{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--warnbg);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:13.5px;width:100%}
+.note b{font-weight:700;white-space:nowrap}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card>button{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;min-height:64px}
+.an{font-weight:600}.cur{font-size:12px;color:var(--mute)}
+.bal{font-size:19px;font-weight:700;text-align:right}
+.bal.neg{color:var(--exp)}.bal.unset{font-size:13px;font-weight:600;color:var(--warn)}
+.chev{display:inline-block;transition:transform .15s;color:var(--mute);margin-left:6px}
+[aria-expanded="true"] .chev{transform:rotate(90deg)}
+.more{border-top:1px solid var(--line);padding:6px 16px 14px}
+.cp{font-size:12.5px;color:var(--mute);padding:8px 0}
+.link{color:var(--accent);font-weight:600;font-size:13.5px;padding:10px 0;display:block}
+.search{width:100%;min-height:46px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:0 14px;font:inherit}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;min-height:36px;padding:0 14px;font-size:13.5px;display:inline-flex;align-items:center}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.day{font-size:12.5px;color:var(--mute);margin:16px 4px 6px;font-weight:600}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tx{border-top:1px solid var(--line)}.tx:first-child{border-top:0}
+.tx>button{display:flex;width:100%;gap:12px;padding:12px 16px;justify-content:space-between;align-items:flex-start;min-height:60px}
+.tt{font-weight:600;overflow-wrap:anywhere}
+.ts{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.amt{font-weight:700;white-space:nowrap;text-align:right}
+.in{color:var(--inc)}.ex{color:var(--ink)}.tf{color:var(--accent)}.pd{color:var(--mute)}
+.tag{font-size:11.5px;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:600;vertical-align:1px}
+.tag.w{background:var(--warnbg);color:var(--warn)}
+.det{padding:2px 16px 14px;font-size:13.5px;display:grid;grid-template-columns:5.5em 1fr;gap:4px 12px}
+.det dt{color:var(--mute)}.det dd{margin:0;overflow-wrap:anywhere}
+.act{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{border:1px solid var(--accent);color:var(--accent);border-radius:10px;min-height:40px;padding:0 12px;font-weight:600;display:inline-flex;align-items:center}
+.empty{padding:28px 16px;text-align:center;color:var(--mute)}
+.sk{height:64px;border-radius:14px;background:var(--line);opacity:.6}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="bar"><h1>個人帳本<span class="demo" id="src"></span></h1>
+    <div class="seg" role="group" aria-label="幣別"><button data-act="cur" data-v="JPY" aria-pressed="true">JPY</button><button data-act="cur" data-v="TWD" aria-pressed="false">TWD</button></div></div>
+  <div class="lbl" id="tlbl">資產總額</div>
+  <div class="total num" id="total">載入中…</div>
+  <div class="sub" id="tsub"></div>
+</div></header>
+<main class="wrap">
+  <div class="notes" id="notes"></div>
+  <h2>帳戶</h2>
+  <div class="grid" id="accts"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  <h2>交易紀錄</h2>
+  <input class="search" id="q" type="search" placeholder="搜尋用途、商家、分類、帳戶、備註" aria-label="搜尋交易">
+  <div class="chips" id="chips"></div>
+  <div id="list"></div>
+</main>
+<script>
+/* ============ 資料層：換成真實資料時只需改這一區 ============
+   DataSource.load() 回傳 { accounts, transactions, checkpoints, confirmations }
+   - transactions 對應 Sheet A–K（timestamp, amount, currency, type, category, subcategory,
+     payment_method, account=H, merchant=I, tags, note=K），另加 id、選填 purpose 與 meta（M 欄解析後）
+   - transfer 時 account(H)＝轉出、merchant(I)＝轉入（僅當 meta.v === 2 或有確認資料時才採信）
+   - checkpoints、confirmations 是獨立資料，不會修改原始交易 */
+const MOCK={
+ label:'虛構示範資料',
+ accounts:[
+  {id:'bank-jpy',name:'Bank-JPY',currency:'JPY',aliases:['Bank-JPY','日幣銀行']},
+  {id:'cash-jpy',name:'Cash-JPY',currency:'JPY',aliases:['Cash-JPY','現金（日幣）','Cash','現金']},
+  {id:'wallet-jpy',name:'Wallet-JPY',currency:'JPY',aliases:['Wallet-JPY','日幣電子錢包']},
+  {id:'bank-twd',name:'Bank-TWD',currency:'TWD',aliases:['Bank-TWD','台幣銀行']},
+  {id:'savings-twd',name:'Savings-TWD',currency:'TWD',aliases:['Savings-TWD','台幣儲蓄帳戶']},
+  {id:'cash-twd',name:'Cash-TWD',currency:'TWD',aliases:['Cash-TWD','現金（台幣）','Cash','現金']}
+ ],
+ checkpoints:{
+  'bank-jpy':{at:'2025-02-01 00:00:00',balance:100000},'cash-jpy':{at:'2025-02-01 00:00:00',balance:5000},
+  'wallet-jpy':{at:'2025-02-01 00:00:00',balance:2000},'bank-twd':{at:'2025-01-01 00:00:00',balance:25000},
+  'savings-twd':{at:'2025-02-01 00:00:00',balance:10000}},
+ confirmations:{t10:{from:'bank-jpy',to:'wallet-jpy'}},
+ transactions:[
+  {id:'t1',timestamp:'2025-01-25 19:00:00',amount:800,currency:'JPY',type:'expense',category:'Food',subcategory:'拉麵',payment_method:'Cash',account:'Cash-JPY',merchant:'拉麵店',tags:'空',note:'現金付拉麵800日圓',purpose:'拉麵晚餐'},
+  {id:'t2',timestamp:'2025-02-02 18:30:00',amount:1000,currency:'JPY',type:'expense',category:'Food',subcategory:'漢堡',payment_method:'Cash',account:'Cash-JPY',merchant:'漢堡店',tags:'#餐飲',note:'現金付漢堡1000日圓',purpose:'漢堡套餐'},
+  {id:'t3',timestamp:'2025-02-04 09:00:00',amount:100000,currency:'JPY',type:'income',category:'Salary',subcategory:'薪水',payment_method:'Bank transfer',account:'Bank-JPY',merchant:'雇主',tags:'空',note:'範例薪資10萬日圓入 Bank-JPY',meta:{v:2}},
+  {id:'t4',timestamp:'2025-02-05 21:30:00',amount:100,currency:'JPY',type:'expense',category:'Drink',subcategory:'飲品',payment_method:'Cash',account:'Cash-JPY',merchant:'便利商店',tags:'空',note:'現金100日圓買水',meta:{v:2}},
+  {id:'t5',timestamp:'2025-02-07 08:00:00',amount:10000,currency:'JPY',type:'transfer',category:'Savings',subcategory:'空',payment_method:'',account:'Bank-JPY',merchant:'現金（日幣）',tags:'空',note:'從 Bank-JPY 提款1萬日圓放入 Cash-JPY',purpose:'提領日幣現金',meta:{v:2}},
+  {id:'t6',timestamp:'2025-02-09 07:30:00',amount:1000,currency:'JPY',type:'expense',category:'Transport',subcategory:'計程車',payment_method:'Credit card',account:'Bank-JPY',merchant:'計程車公司',tags:'#交通',note:'用 Bank-JPY 付車資1000日圓',purpose:'計程車車資'},
+  {id:'t13',timestamp:'2025-02-10 20:00:00',amount:600,currency:'JPY',type:'expense',category:'Food',subcategory:'空',payment_method:'Credit card',account:'Savings-TWD',merchant:'餐館',tags:'空',note:'晚餐600日圓，使用 Savings-TWD'},
+  {id:'t8',timestamp:'2025-02-11 13:00:00',amount:2000,currency:'JPY',type:'transfer',category:'Savings',subcategory:'空',payment_method:'Bank transfer',account:'Bank-JPY',merchant:'Wallet-JPY',tags:'空',note:'Bank-JPY 和 Wallet-JPY 之間轉了2000日圓',purpose:'電子錢包轉帳'},
+  {id:'t10',timestamp:'2025-02-12 19:30:00',amount:4000,currency:'JPY',type:'transfer',category:'Savings',subcategory:'空',payment_method:'Bank transfer',account:'Wallet-JPY',merchant:'Bank-JPY',tags:'空',note:'用 Bank-JPY 向 Wallet-JPY 儲值4000日圓',purpose:'電子錢包儲值'},
+  {id:'t9',timestamp:'2025-02-13 12:00:00',amount:1500,currency:'JPY',type:'transfer',category:'Savings',subcategory:'空',payment_method:'Bank transfer',account:'Bank-JPY',merchant:'Wallet-JPY',tags:'空',note:'用 Bank-JPY 向 Wallet-JPY 儲值1500日圓',purpose:'電子錢包儲值',meta:{transfer_direction:'H_TO_I'}},
+  {id:'t7',timestamp:'2025-02-14 10:00:00',amount:500,currency:'JPY',type:'transfer',category:'Savings',subcategory:'空',payment_method:'Bank transfer',account:'Bank transfer',merchant:'日幣電子錢包',tags:'空',note:'銀行轉帳向電子錢包儲值500日圓',purpose:'電子錢包儲值'},
+  {id:'t12',timestamp:'2025-02-14 15:00:00',amount:1200,currency:'JPY',type:'expense',category:'Groceries',subcategory:'日用品',payment_method:'Credit card',account:'Bank-JPY',merchant:'家用品店',tags:'空',note:'用 Bank-JPY 刷卡買日用品1200日圓'},
+  {id:'t11',timestamp:'2025-02-15 08:00:00',amount:400,currency:'JPY',type:'expense',category:'Food',subcategory:'早餐',payment_method:'Digital wallet',account:'Wallet-JPY',merchant:'便利商店',tags:'空',note:'用 Wallet-JPY 付早餐400日圓',purpose:'早餐外帶',meta:{v:2}},
+  {id:'t20',timestamp:'2025-01-20 12:30:00',amount:200,currency:'TWD',type:'expense',category:'Food',subcategory:'空',payment_method:'Cash',account:'Cash-TWD',merchant:'市集攤位',tags:'空',note:'市集現金200元'},
+  {id:'t14',timestamp:'2025-02-01 10:30:00',amount:30000,currency:'TWD',type:'income',category:'Salary',subcategory:'薪水',payment_method:'Bank transfer',account:'Bank-TWD',merchant:'雇主',tags:'空',note:'範例薪資3萬元入 Bank-TWD'},
+  {id:'t15',timestamp:'2025-02-03 12:00:00',amount:150,currency:'TWD',type:'expense',category:'Food',subcategory:'便當',payment_method:'Cash',account:'Cash-TWD',merchant:'便當店',tags:'空',note:'午餐便當150元',purpose:'午餐便當',meta:{v:2}},
+  {id:'t16',timestamp:'2025-02-05 17:30:00',amount:1000,currency:'TWD',type:'expense',category:'Groceries',subcategory:'空',payment_method:'Credit card',account:'Savings-TWD',merchant:'超市',tags:'空',note:'超市刷卡1000元，Savings-TWD',purpose:'家用採買',meta:{v:2}},
+  {id:'t17',timestamp:'2025-02-06 09:00:00',amount:5000,currency:'TWD',type:'transfer',category:'Savings',subcategory:'空',payment_method:'',account:'Bank-TWD',merchant:'Savings-TWD',tags:'空',note:'Bank-TWD 轉5000元至 Savings-TWD',purpose:'轉入儲蓄帳戶',meta:{v:2}},
+  {id:'t18',timestamp:'2025-02-09 08:30:00',amount:500,currency:'TWD',type:'expense',category:'Transport',subcategory:'火車',payment_method:'Credit card',account:'Savings-TWD',merchant:'鐵路公司',tags:'#旅遊',note:'火車車票500元，Savings-TWD',purpose:'火車車票',meta:{v:2}},
+  {id:'t19',timestamp:'2025-02-11 21:30:00',amount:2000,currency:'TWD',type:'transfer',category:'Savings',subcategory:'空',payment_method:'Bank transfer',account:'Savings-TWD',merchant:'Bank-TWD',tags:'空',note:'Savings-TWD 和 Bank-TWD 之間轉了2000元',purpose:'台幣帳戶轉帳'}]
+};
+const DataSource={
+ async load(){
+  if(!(window.google&&google.script&&google.script.run)) return MOCK;
+  return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).loadDashboard());
+ },
+ async confirm(id,from,to){
+  if(!(window.google&&google.script&&google.script.run)) return true;
+  return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).saveConfirmation(id,from,to));
+ },
+ async unconfirm(id){
+  if(!(window.google&&google.script&&google.script.run)) return true;
+  return new Promise((resolve,reject)=>google.script.run.withSuccessHandler(resolve).withFailureHandler(reject).deleteConfirmation(id));
+ }
+};
+
+/* ============ 計算層（純函式，不修改原始交易） ============ */
+const norm=s=>String(s??'').toLowerCase().replace(/[\s\-_・()（）]/g,'');
+let D,S={cur:'JPY',q:'',flt:'all',openA:new Set(),openT:new Set(),conf:{}};
+const accById=id=>D.accounts.find(a=>a.id===id);
+function resolve(raw,cur){const n=norm(raw);if(!n)return null;const m=D.accounts.filter(a=>a.aliases.some(x=>norm(x)===n));return m.find(a=>a.currency===cur)||m[0]||null}
+function classify(t){
+ const A=resolve(t.account,t.currency),B=resolve(t.merchant,t.currency);
+ const pend=(why,extra)=>({ok:false,why,A,B,...extra});
+ if(t.type!=='transfer'){
+  if(!A)return pend(`無法辨識帳戶「${t.account||'空白'}」`);
+  if(A.currency!==t.currency)return pend(`幣別與帳戶不符（${t.currency}／${A.currency}）`);
+  return {ok:true,A,B,fx:[{id:A.id,d:t.type==='income'?t.amount:-t.amount}]};
+ }
+ if(!A||!B)return pend(`無法辨識轉帳帳戶（${t.account||'空白'}／${t.merchant||'空白'}）`);
+ if(A.id===B.id)return pend('轉出與轉入是同一個帳戶');
+ if(A.currency!==B.currency||A.currency!==t.currency)return pend('跨幣別或幣別不符，無法判斷');
+ let from,to,src;const c=S.conf[t.id];
+ if(c){from=accById(c.from);to=accById(c.to);src='人工確認';
+  if(!from||!to||![A.id,B.id].includes(from.id)||![A.id,B.id].includes(to.id)||from.id===to.id)return pend('確認資料與交易帳戶不符')}
+ else if(t.meta&&t.meta.v===2){from=A;to=B;src='Bot 紀錄'}
+ else if(t.meta&&t.meta.transfer_direction==='H_TO_I'){from=A;to=B;src='Bot 標記'}
+ else if(t.meta&&t.meta.transfer_direction==='I_TO_H'){from=B;to=A;src='Bot 標記'}
+ else return pend('轉帳方向未確認',{ask:true});
+ return {ok:true,A,B,from,to,src,fx:[{id:from.id,d:-t.amount},{id:to.id,d:t.amount}]};
+}
+function derive(){
+ const rows=D.transactions.map(t=>({t,c:classify(t)})).sort((a,b)=>b.t.timestamp.localeCompare(a.t.timestamp));
+ const bal={};
+ D.accounts.forEach(a=>{const cp=D.checkpoints[a.id];if(!cp){bal[a.id]=null;return}
+  let s=cp.balance;rows.forEach(r=>{if(r.c.ok&&r.t.timestamp>cp.at)r.c.fx.forEach(e=>{if(e.id===a.id)s+=e.d})});bal[a.id]=s});
+ return{rows,bal};
+}
+const rel=(rows,a)=>rows.filter(r=>r.c.ok?r.c.fx.some(e=>e.id===a.id):[r.c.A,r.c.B].some(x=>x&&x.id===a.id));
+
+/* ============ 顯示 ============ */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SYM={JPY:'¥',TWD:'NT$'};
+const money=(n,cur)=>(n<0?'−':'')+SYM[cur]+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:cur==='JPY'?0:2});
+const CAT={Food:'餐飲',Drink:'飲料',Transport:'交通',Groceries:'雜貨',Salary:'薪資',Savings:'儲蓄',Utilities:'水電',Rent:'租金',Other:'其他'};
+const cat=c=>CAT[c]||c||'';
+const real=v=>v&&v!=='空'?v:'';
+const title=t=>t.purpose||real(t.subcategory)||cat(t.category)||(t.type==='transfer'?'帳戶間轉帳':'交易');
+function dayLabel(ts){const[y,m,d]=ts.slice(0,10).split('-').map(Number);return`${y}年${m}月${d}日（${'日一二三四五六'[new Date(y,m-1,d).getDay()]}）`}
+function txRow(r,compact){
+ const t=r.t,c=r.c,tr=t.type==='transfer',open=!compact&&S.openT.has(t.id);
+ const sub=tr?(c.ok?`${esc(c.from.name)} → ${esc(c.to.name)}`:`${esc(c.A?c.A.name:t.account||'—')} ⇄ ${esc(c.B?c.B.name:t.merchant||'—')}`)
+  :[t.merchant,cat(t.category)].filter(Boolean).map(esc).join(' · ');
+ const cls=!c.ok?'pd':t.type==='income'?'in':tr?'tf':'ex';
+ const sign=!c.ok||tr?'':t.type==='income'?'+':'−';
+ const amt=sign+SYM[t.currency]+t.amount.toLocaleString('en-US',{maximumFractionDigits:t.currency==='JPY'?0:2});
+ let det='';
+ if(open){
+  const d=(k,v)=>v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:'';
+  det=`<dl class="det">${d('時間',t.timestamp)}${tr?d('轉出',c.from?c.from.name:'')+d('轉入',c.to?c.to.name:''):d('帳戶',c.A?c.A.name:t.account)}${d('付款方式',t.payment_method)}${d('分類',[cat(t.category),real(t.subcategory)].filter(Boolean).join(' / '))}${tr?'':d('對象',t.merchant)}${d('標籤',real(t.tags))}${d('原始備註',t.note)}${d('方向依據',c.ok&&tr?c.src:'')}${d('狀態',c.ok?'':'待確認：'+c.why+'，未計入餘額')}`;
+  if(c.ask&&c.A&&c.B)det+=`<div class="act"><button class="btn" data-act="conf" data-id="${t.id}" data-from="${c.A.id}" data-to="${c.B.id}">${esc(c.A.name)} → ${esc(c.B.name)}</button><button class="btn" data-act="conf" data-id="${t.id}" data-from="${c.B.id}" data-to="${c.A.id}">${esc(c.B.name)} → ${esc(c.A.name)}</button></div>`;
+  if(c.ok&&c.src==='人工確認')det+=`<div class="act"><button class="btn" data-act="unconf" data-id="${t.id}">取消人工確認</button></div>`;
+  det+='</dl>';
+ }
+ return`<div class="tx"><button data-act="tx" data-id="${t.id}" aria-expanded="${open}"${compact?' disabled style="cursor:default"':''}><span><span class="tt">${esc(title(t))}</span>${c.ok?'':'<span class="tag w">待確認</span>'}<br><span class="ts">${sub}${compact?' · '+t.timestamp.slice(5,10):''}</span></span><span class="amt num ${cls}">${amt}</span></button>${det}</div>`;
+}
+function render(){
+ const{rows,bal}=derive(),cur=S.cur,accs=D.accounts.filter(a=>a.currency===cur);
+ document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur));
+ const set=accs.filter(a=>bal[a.id]!==null),unset=accs.filter(a=>bal[a.id]===null);
+ const total=set.reduce((s,a)=>s+bal[a.id],0);
+ $('#tlbl').textContent=`資產總額（${cur}）`;
+ $('#total').textContent=set.length?money(total,cur):'—';
+ $('#total').className='total num'+(total<0?' neg':'');
+ $('#tsub').textContent=unset.length?`${unset.length} 個帳戶未設定基準，未計入總額`:`共 ${accs.length} 個帳戶`;
+ const pend=rows.filter(r=>!r.c.ok&&r.t.currency===cur);
+ $('#notes').innerHTML=(pend.length?`<button class="note" data-act="flt" data-v="pending"><span>${pend.length} 筆交易待確認，未計入餘額</span><b>查看</b></button>`:'')
+  +unset.map(a=>`<div class="note"><span>${esc(a.name)} 尚未設定基準</span></div>`).join('');
+ $('#accts').innerHTML=accs.map(a=>{
+  const b=bal[a.id],open=S.openA.has(a.id),cp=D.checkpoints[a.id],list=rel(rows,a);
+  return`<div class="card"><button data-act="acct" data-id="${a.id}" aria-expanded="${open}"><span><span class="an">${esc(a.name)}</span><br><span class="cur">${a.currency}</span></span><span class="bal num ${b===null?'unset':b<0?'neg':''}">${b===null?'未設定基準':money(b,cur)}<span class="chev">›</span></span></button>`
+  +(open?`<div class="more"><div class="cp">${cp?`基準：${cp.at.slice(0,16)}　${money(cp.balance,cur)}`:'未設定基準：餘額與總額都不會計入此帳戶'}</div>${list.length?list.slice(0,5).map(r=>txRow(r,true)).join(''):'<div class="empty">沒有相關交易</div>'}${list.length?`<button class="link" data-act="view" data-id="${a.id}">查看全部 ${list.length} 筆交易</button>`:''}</div>`:'')+'</div>';
+ }).join('');
+ $('#chips').innerHTML=`<button class="chip" data-act="flt" data-v="all" aria-pressed="${S.flt==='all'}">全部</button><button class="chip" data-act="flt" data-v="pending" aria-pressed="${S.flt==='pending'}">待確認 ${pend.length}</button>`
+  +(accById(S.flt)?`<button class="chip" data-act="flt" data-v="all" aria-pressed="true">${esc(accById(S.flt).name)} ✕</button>`:'');
+ renderList(rows);
+}
+function renderList(rows){
+ rows=rows||derive().rows;
+ let v=accById(S.flt)?rel(rows,accById(S.flt)):rows.filter(r=>r.t.currency===S.cur);
+ if(S.flt==='pending')v=v.filter(r=>!r.c.ok);
+ const q=norm(S.q);
+ if(q)v=v.filter(r=>{const t=r.t,c=r.c;return norm([title(t),t.purpose,t.merchant,t.category,cat(t.category),t.subcategory,t.account,t.note,c.A&&c.A.name,c.B&&c.B.name].join(' ')).includes(q)});
+ if(!v.length){$('#list').innerHTML=`<div class="list"><div class="empty">${q||S.flt!=='all'?'沒有符合的交易，試試其他關鍵字或清除篩選':'還沒有交易紀錄'}</div></div>`;return}
+ let h='',day='';
+ v.forEach(r=>{const d=r.t.timestamp.slice(0,10);if(d!==day){if(day)h+='</div>';day=d;h+=`<div class="day">${dayLabel(r.t.timestamp)}</div><div class="list">`}h+=txRow(r)});
+ $('#list').innerHTML=h+'</div>';
+}
+document.addEventListener('click',async e=>{
+ const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ if(a==='cur'){S.cur=b.dataset.v;S.flt='all'}
+ else if(a==='acct'){S.openA.has(id)?S.openA.delete(id):S.openA.add(id)}
+ else if(a==='tx'){S.openT.has(id)?S.openT.delete(id):S.openT.add(id)}
+ else if(a==='flt'){S.flt=b.dataset.v;if(S.flt==='pending')$('#chips').scrollIntoView({behavior:'smooth'})}
+ else if(a==='view'){S.flt=id;$('#q').scrollIntoView({behavior:'smooth'})}
+ else if(a==='conf'){S.conf[id]={from:b.dataset.from,to:b.dataset.to}}
+ else if(a==='unconf'){delete S.conf[id]}
+ render();
+});
+$('#q').addEventListener('input',e=>{S.q=e.target.value;renderList()});
+DataSource.load().then(d=>{D=d;S.conf={...d.confirmations};$('#src').textContent=d.label||'';render()})
+ .catch(()=>{$('#total').textContent='—';$('#list').innerHTML='<div class="list"><div class="empty">資料載入失敗，請重新整理頁面</div></div>'});
+</script>
+</body>
+</html>

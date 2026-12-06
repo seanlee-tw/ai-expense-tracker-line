@@ -1,0 +1,12 @@
+{
+  "SHEET_ID": "<ledger-spreadsheet-id>",
+  "SHEET_NAME": "Transactions",
+  "EVENT_SHEET_NAME": "Events",
+  "INTERNAL_AUTH_SECRET": "<same-random-secret-as-worker-at-least-32-characters>",
+  "LINE_ALLOWED_USER_ID": "<primary-line-user-id>",
+  "LINE_SECONDARY_USER_ID": "<secondary-line-user-id-or-omit>",
+  "GEMINI_API_KEY": "<gemini-api-key>",
+  "GEMINI_MODEL": "gemini-3.1-flash-lite",
+  "USER_CONTEXT": "預設幣別為 JPY。Bank-JPY、Wallet-JPY、Cash-JPY 使用 JPY；Bank-TWD、Savings-TWD、Cash-TWD 使用 TWD。常用支付方式為 Cash、Credit card、Digital wallet、Bank transfer。",
+  "CASH_ACCOUNTS": "{\"JPY\":\"Cash-JPY\",\"TWD\":\"Cash-TWD\",\"DEFAULT\":\"Cash\"}"
+}

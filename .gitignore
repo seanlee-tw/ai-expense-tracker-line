@@ -1,0 +1,19 @@
+# Deployment-specific Wrangler settings and local secrets
+/worker/wrangler.toml
+/worker/wrangler.json
+/worker/wrangler.jsonc
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+
+# Apps Script project links, credentials, and local property values
+.clasp.json
+.clasprc.json
+script-properties.json
+script-properties.local.json
+
+# Local tool state, dependencies, and generated bundle output
+.wrangler/
+node_modules/
+/worker/dist/
